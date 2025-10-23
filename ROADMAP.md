@@ -1,273 +1,316 @@
 # NB_Streamer Project Roadmap
 
-## Current Release: v0.3.1 ✅
-**Release Date:** August 2024  
-**Status:** Released  
+## Current Release: v0.5.1 ✅
+**Release Date:** August 2025
+**Status:** Released
 
 ### Features Delivered
-- ✅ **Multi-tenancy Architecture**: Complete transition to tenant-specific endpoints
-- ✅ **Container Registry Support**: Automated Docker builds and deployment
-- ✅ **Legacy Cleanup**: Removed backward compatibility with v0.2.x
-- ✅ **Documentation Overhaul**: Comprehensive deployment and configuration guides
-- ✅ **CI/CD Pipeline**: GitHub Actions for automated builds and publishing
+- ✅ **Simplified Architecture**: Single-endpoint design with payload-based tenant identification
+- ✅ **NetBird Bug Workaround**: Automatic Go map parsing for Meta field
+- ✅ **Flexible Authentication**: Bearer, Basic, Header, or None authentication
+- ✅ **Event Statistics**: Per-tenant metrics and success rates tracking
+- ✅ **GELF Transformation**: Comprehensive field flattening and IP:port parsing
+- ✅ **Container Support**: Production-ready Docker deployment
+- ✅ **Health Monitoring**: Built-in health checks and statistics endpoints
+
+### Recent Changes (v0.5.0 → v0.5.1)
+- **Architectural Simplification**: Moved from complex multi-tenant URL routing to payload-based identification
+- **Bug Workarounds**: Added Go map parser and HTML entity decoding for NetBird webhook issues
+- **Configuration Streamlined**: Single authentication token instead of per-tenant credentials
+- **Documentation Updated**: Comprehensive guides for simplified architecture
 
 ---
 
-## Upcoming Release: v0.4.0 🚀
-**Target Release:** Q1 2025  
-**Type:** Major Feature Release  
-**Status:** Planning Phase  
+## Upcoming Release: v0.6.0 🚀
+**Target Release:** Q1 2026
+**Type:** Stability & Performance Release
+**Status:** Planning Phase
 
-### Primary Features
+### Primary Focus: Production Hardening
 
-#### 🔐 Per-Tenant Authentication (Major)
-**Priority:** High  
-**Complexity:** High  
-**Timeline:** 3 weeks  
+#### 🔧 Critical Fixes & Improvements
 
-**Description**: Enable separate authentication mechanisms for each tenant, providing enhanced security isolation and operational flexibility.
+**1. Test Suite Overhaul** (CRITICAL)
+- **Priority:** Highest
+- **Status:** ⚠️ Currently ~5% coverage
+- Rewrite all unit tests for v0.5.x architecture
+- Add integration tests for event flow
+- Implement E2E tests with mocked NetBird
+- Target: >80% code coverage
+- **Timeline:** 2 weeks
 
-**Key Benefits:**
-- Enhanced security through tenant credential isolation
-- Flexible authentication methods per tenant
-- Enterprise-ready multi-tenant deployments
-- Granular access control and audit capabilities
+**2. Connection Pooling & Performance** (HIGH)
+- **Priority:** High
+- **Issue:** TCP connections created/destroyed per event
+- Implement connection pooling for TCP mode
+- Add async socket operations (replace blocking calls)
+- Configure timeouts and retry logic
+- **Expected Impact:** 10-50x throughput improvement
+- **Timeline:** 2 weeks
 
-**Implementation Phases:**
-1. **Week 1**: Core infrastructure and configuration model
-2. **Week 2**: Authentication service integration and testing
-3. **Week 3**: Documentation, migration tools, and deployment
+**3. Security Enhancements** (HIGH)
+- **Priority:** High
+- Update all dependencies (FastAPI 0.119.1+)
+- Implement rate limiting (per-tenant and global)
+- Add request size limits
+- Document TLS/HTTPS requirements
+- Add security best practices guide
+- **Timeline:** 2 weeks
 
-**Technical Details:**
-- JSON-based tenant authentication configuration
-- Support for mixed authentication methods (Bearer, Basic, Header, None)
-- Backward compatibility with global authentication
-- Performance-optimized tenant lookup (<5ms overhead)
+**4. Remove NetBird Bug Workaround** (MEDIUM)
+- **Priority:** Medium (depends on upstream fix)
+- **Status:** Waiting for NetBird PR#3086 or similar
+- Monitor NetBird releases for Meta field fix
+- Remove `parse_go_map()` and `convert_go_timestamp_to_iso()`
+- Simplify field processing logic
+- Add tests for standard JSON Meta field
+- **Timeline:** 1 week (when NetBird fixes issue)
 
-**Configuration Example:**
-```bash
-NB_TENANT_AUTH='{
-  "customer-a": {"type": "bearer", "token": "secure-token"},
-  "customer-b": {"type": "basic", "username": "user", "password": "pass"},
-  "internal": {"type": "header", "header_name": "X-Key", "header_value": "secret"}
-}'
-```
+#### 📊 Monitoring & Observability
 
-**Success Criteria:**
-- ✅ Zero breaking changes for existing deployments
-- ✅ Complete tenant credential isolation
-- ✅ <5ms authentication overhead
-- ✅ Comprehensive documentation and migration guide
+**5. Enhanced Metrics** (MEDIUM)
+- **Priority:** Medium
+- Prometheus metrics endpoint (`/metrics`)
+- Per-tenant success/failure rates
+- Event processing latency tracking
+- Connection pool statistics
+- Memory usage monitoring
+- **Timeline:** 2 weeks
 
-#### 📊 Enhanced Monitoring & Observability (Medium)
-**Priority:** Medium  
-**Complexity:** Medium  
-**Timeline:** 2 weeks  
-
-**Features:**
-- Per-tenant metrics and statistics
-- Authentication success/failure tracking
-- Performance monitoring endpoints
-- Structured logging with tenant context
-- Prometheus metrics export (optional)
-
-#### 🔧 Configuration Management Improvements (Medium)
-**Priority:** Medium  
-**Complexity:** Low  
-**Timeline:** 1 week  
-
-**Features:**
-- Configuration validation and error reporting
-- Environment variable template generation
-- Configuration drift detection
-- Hot-reload capabilities for auth configurations
+**6. Structured Logging Improvements** (LOW)
+- **Priority:** Low
+- JSON structured logging throughout
+- Request correlation IDs
+- Configurable log levels per component
+- Log sampling for high-volume scenarios
+- **Timeline:** 1 week
 
 ### Secondary Features
 
-#### 🚦 Rate Limiting (Low Priority)
-**Priority:** Low  
-**Complexity:** Medium  
-**Timeline:** 1 week  
+#### 🛡️ Resilience Improvements
 
-**Features:**
-- Per-tenant rate limiting
-- Configurable rate limit policies
-- Redis-backed rate limiting (optional)
-- Rate limit monitoring and alerting
+**7. Circuit Breaker Pattern** (MEDIUM)
+- Implement circuit breaker for Graylog connections
+- Automatic retry with exponential backoff
+- Graceful degradation during outages
+- **Timeline:** 1 week
 
-#### 🔍 Advanced Logging (Low Priority)
-**Priority:** Low  
-**Complexity:** Low  
-**Timeline:** 1 week  
+**8. Event Queuing** (LOW)
+- Optional Redis/RabbitMQ integration
+- Buffer events during Graylog downtime
+- Guaranteed delivery mode
+- **Timeline:** 3 weeks
 
-**Features:**
-- Request tracing and correlation IDs
-- Enhanced error context and debugging
-- Log level configuration per tenant
-- Integration with external logging systems
+#### 📚 Documentation Cleanup
 
-### Technical Improvements
+**9. Documentation Overhaul** (HIGH)
+- **Priority:** High
+- Remove obsolete v0.3.x documentation
+- Create v0.3.x → v0.5.x migration guide
+- Add troubleshooting guide with common issues
+- Document NetBird webhook configuration patterns
+- Add performance tuning guide
+- **Timeline:** 1 week
 
-#### 🏗️ Architecture Enhancements
-- Improved error handling and user feedback
-- Performance optimizations for high-tenant-count deployments
-- Memory usage optimization
-- Connection pooling improvements
-
-#### 🧪 Testing Infrastructure
-- Comprehensive test coverage for per-tenant features
-- Load testing with multiple tenants
-- Security testing and penetration testing
-- Automated regression testing
-
-#### 📚 Documentation
-- Migration guide from v0.3.x to v0.4.0
-- Security best practices guide
-- Troubleshooting and debugging guide
-- Architecture documentation updates
-
-### Breaking Changes
-- **None planned** - v0.4.0 maintains full backward compatibility
-- New features are opt-in and additive
-- Existing configurations continue to work unchanged
+**10. API Documentation** (MEDIUM)
+- OpenAPI/Swagger UI for `/events`, `/health`, `/stats`
+- Request/response examples
+- Authentication documentation
+- Error code reference
+- **Timeline:** 1 week
 
 ---
 
 ## Future Releases
 
-### v0.5.0 - Advanced Security & Enterprise Features
-**Target:** Q2 2025  
+### v0.7.0 - Advanced Features (Q2 2026)
 
 **Potential Features:**
-- 🔑 **JWT Token Support**: Native JWT authentication
-- 🔗 **OAuth Integration**: OAuth 2.0 provider integration
-- 🔐 **API Key Management**: Built-in key generation and rotation
-- 📈 **Advanced Analytics**: Detailed usage analytics per tenant
-- 🚨 **Alerting System**: Configurable alerts and notifications
-- 🔄 **Dynamic Configuration**: Hot-reload without restarts
+- 🔄 **Hot Configuration Reload**: Update settings without restart
+- 📊 **Advanced Analytics**: Detailed usage analytics per tenant
+- 🎯 **Event Filtering**: Configurable rules for event processing
+- 🔐 **JWT Support**: Native JWT token authentication
+- 🌐 **Multi-Destination**: Forward to multiple backends (not just Graylog)
+- 💾 **Persistent Statistics**: Redis-backed statistics for multi-instance deployments
 
-### v0.6.0 - Scalability & Performance
-**Target:** Q3 2025  
-
-**Potential Features:**
-- 🏃 **High Performance Mode**: Optimized for >1000 tenants
-- 📊 **Database Integration**: Optional persistent storage
-- 🌐 **Load Balancing**: Built-in load balancing support
-- 📦 **Message Queuing**: Asynchronous message processing
-- 🔄 **Clustering**: Multi-instance deployment support
-
-### v1.0.0 - Production-Ready Milestone
-**Target:** Q4 2025  
+### v0.8.0 - Scalability & Enterprise (Q3 2026)
 
 **Focus Areas:**
-- 🏆 **Production Stability**: Battle-tested in enterprise environments
-- 📋 **Compliance**: Security and regulatory compliance features
-- 🛠️ **Management Tools**: Web-based management interface
-- 📊 **Enterprise Integration**: Integration with enterprise systems
-- 📖 **Complete Documentation**: Comprehensive user and developer docs
+- 🚀 **High Performance Mode**: Optimized for >10,000 events/sec
+- 📦 **Message Batching**: Batch processing for efficiency
+- 🔗 **Load Balancing**: Built-in support for horizontal scaling
+- 🏃 **Clustering**: Multi-instance deployment with shared state
+- 📊 **Distributed Tracing**: OpenTelemetry integration
+- 🔒 **mTLS Support**: Mutual TLS for Graylog connections
+
+### v1.0.0 - Production-Ready Milestone (Q4 2026)
+
+**Goals:**
+- 🏆 **Production Proven**: Battle-tested in enterprise environments
+- 📋 **Compliance Ready**: Security audit, penetration testing completed
+- 🛠️ **Management UI**: Optional web-based configuration interface
+- 📖 **Complete Documentation**: Enterprise deployment guides
+- 🎓 **Training Materials**: Video tutorials, best practices
+- 💼 **Enterprise Support**: SLA, dedicated support channels
+
+---
+
+## Removed/Deprecated Features
+
+### Why We Abandoned Per-Tenant Authentication (v0.4.0)
+
+**Original Plan (v0.4.0):**
+- Per-tenant authentication with separate tokens
+- Complex configuration management
+- Multi-tenant URL routing (`/tenant/{id}/events`)
+
+**Why We Changed Direction:**
+- **Complexity**: Overkill for most use cases
+- **Maintenance**: Hard to configure and troubleshoot
+- **NetBird Limitation**: NetBird webhooks can't easily use dynamic URLs
+- **Better Solution**: Payload-based tenant identification is simpler and more flexible
+
+**v0.5.0 Solution:**
+- Single `/events` endpoint
+- `NB_Tenant` field in JSON payload
+- Simple, maintainable, scalable
 
 ---
 
 ## Version History
 
+### v0.5.1 (August 2025) ✅
+- NetBird webhook bug workarounds
+- Go map parsing and HTML entity decoding
+- Timestamp conversion fixes
+- Comprehensive documentation
+
+### v0.5.0 (August 2025) ✅
+- Major architectural simplification
+- Payload-based tenant identification
+- Single-endpoint design
+- Consolidated authentication
+
 ### v0.3.1 (August 2024) ✅
-- Multi-tenancy architecture completion
-- Container registry and CI/CD integration
-- Legacy code cleanup and documentation overhaul
+- Multi-tenancy architecture (deprecated in v0.5.0)
+- Container registry integration
+- CI/CD pipeline setup
 
 ### v0.3.0 (July 2024) ✅
-- Initial multi-tenancy support
-- Tenant-specific endpoints
-- Backward compatibility layer
-
-### v0.2.6 (June 2024) ✅
-- Enhanced logging and monitoring
-- Performance improvements
-- Bug fixes and stability improvements
+- Initial multi-tenancy attempt
+- Per-tenant endpoints (deprecated in v0.5.0)
 
 ### v0.2.x Series (2024) ✅
-- Core event streaming functionality
-- Basic authentication support
+- Core event streaming
+- Basic authentication
 - Docker containerization
-- Initial documentation
 
 ---
 
 ## Contributing to the Roadmap
 
-### Feedback and Suggestions
-We welcome community feedback on our roadmap priorities. Please:
+### Feedback Welcome!
+We value community input on priorities and features:
 
-1. **GitHub Issues**: Create issues for feature requests
-2. **GitHub Discussions**: Participate in roadmap discussions
-3. **Community Input**: Share your use cases and requirements
+1. **GitHub Issues**: Create feature requests with use cases
+2. **GitHub Discussions**: Participate in architecture discussions
+3. **Pull Requests**: Contribute code for roadmap items
 
 ### Priority Factors
-Feature prioritization is based on:
+Feature prioritization based on:
 
-1. **User Demand**: Community requests and feedback
-2. **Security Impact**: Security and compliance requirements
-3. **Technical Debt**: Code quality and maintainability
-4. **Performance**: Scalability and performance improvements
-5. **Ecosystem**: Integration with popular tools and platforms
+1. **Stability**: Bug fixes and reliability improvements first
+2. **Security**: CVEs and security issues highest priority
+3. **User Demand**: Community-requested features
+4. **Performance**: Scalability and throughput improvements
+5. **Technical Debt**: Code quality and maintainability
 
-### Development Process
-- **Planning Phase**: Requirements gathering and design
-- **Implementation**: Feature development with testing
-- **Documentation**: User and developer documentation
-- **Release**: Beta testing and stable release
+### Current Priority Order
+1. ⚠️ **CRITICAL**: Test suite rewrite, security updates
+2. 🔥 **HIGH**: Connection pooling, documentation cleanup
+3. 📊 **MEDIUM**: Metrics, monitoring, NetBird bug removal
+4. 📝 **LOW**: Nice-to-have features, optimizations
 
 ---
 
 ## Technical Specifications
 
-### Minimum Requirements
-- **Python**: 3.8+
-- **Dependencies**: FastAPI, Pydantic, Uvicorn
+### Current Capabilities (v0.5.1)
+- **Tenants**: Unlimited (payload-based)
+- **Events/sec**: ~100-500 (single instance, no optimization)
+- **Memory**: ~100MB baseline + ~1MB per active tenant (statistics)
+- **Latency**: <50ms per event (UDP), <200ms (TCP without pooling)
+
+### Target Capabilities (v0.6.0)
+- **Tenants**: Unlimited with optimized statistics storage
+- **Events/sec**: ~5,000-10,000 (with connection pooling)
+- **Memory**: <500MB for 1000 tenants
+- **Latency**: <10ms per event (optimized)
+
+### Long-term Targets (v1.0.0)
+- **Tenants**: Support for 10,000+ tenants
+- **Events/sec**: >100,000 with clustering
+- **Memory**: <1GB per instance
+- **Latency**: <5ms per event
+
+### System Requirements
+- **Python**: 3.10+ (3.8 EOL October 2024)
+- **Dependencies**: FastAPI, Pydantic, Uvicorn (see requirements.txt)
 - **Container**: Docker 20.10+
-- **Memory**: 512MB minimum, 1GB recommended
-- **CPU**: 1 core minimum, 2+ cores recommended
-
-### Scalability Targets
-- **Tenants**: Support for 1000+ tenants (v0.4.0)
-- **Events/sec**: 10,000+ events per second (v0.5.0)
-- **Concurrent Connections**: 1000+ concurrent connections (v0.5.0)
-- **Memory Usage**: <1GB per 100 tenants (v0.4.0)
-
-### Security Standards
-- **Authentication**: Multiple auth methods with tenant isolation
-- **Transport**: TLS/HTTPS required for production
-- **Credentials**: Secure credential storage and rotation
-- **Audit**: Comprehensive audit logging
-- **Compliance**: Security best practices and guidelines
+- **Memory**: 512MB minimum, 2GB recommended
+- **CPU**: 1 core minimum, 4+ recommended for high volume
 
 ---
 
 ## Release Philosophy
 
 ### Semantic Versioning
-We follow [Semantic Versioning](https://semver.org/) principles:
+We follow [Semantic Versioning](https://semver.org/):
 
-- **Major (X.0.0)**: Breaking changes or major new features
+- **Major (X.0.0)**: Breaking changes or major architectural shifts
 - **Minor (0.X.0)**: New features, backward compatible
 - **Patch (0.0.X)**: Bug fixes and minor improvements
 
 ### Backward Compatibility
-- **Major releases** may include breaking changes with migration guides
+- **Major releases** may include breaking changes with 3-month migration period
 - **Minor releases** are always backward compatible
 - **Patch releases** never include breaking changes
 
 ### Release Cycle
-- **Major releases**: ~6-9 months
-- **Minor releases**: ~3-4 months
-- **Patch releases**: As needed for critical issues
+- **Major releases**: ~6-12 months
+- **Minor releases**: ~2-4 months
+- **Patch releases**: As needed for critical bugs
 
 ### Long-term Support
-- **Current version**: Full support and updates
-- **Previous major**: Security updates for 12 months
+- **Current version (v0.5.x)**: Full support and updates
+- **Previous minor (v0.4.x)**: Never released
+- **Previous major (v0.3.x)**: Security updates for 12 months (until August 2026)
 - **Older versions**: Community support only
 
 ---
 
-*Last Updated: August 2024*  
-*Next Review: November 2024*
+## Roadmap Changes
+
+This roadmap was significantly updated in October 2025 to reflect reality:
+
+- **v0.4.0 was never released** - Per-tenant auth approach abandoned
+- **v0.5.0 represented architectural shift** - Simplification instead of complexity
+- **Current focus shifted to stability** - Production hardening before new features
+
+Previous roadmap focused on adding features. Current roadmap focuses on:
+1. Fixing technical debt (tests, documentation)
+2. Performance optimization (connection pooling)
+3. Production hardening (monitoring, security)
+
+---
+
+*Last Updated: October 23, 2025*
+*Next Review: January 2026*
+
+## Quick Links
+
+- **Current Issues**: [GitHub Issues](https://github.com/N2con-Inc/NB_Streamer/issues)
+- **Security**: [Dependabot Alerts](https://github.com/N2con-Inc/NB_Streamer/security/dependabot)
+- **Documentation**: [docs/](./docs/)
+- **Contributing**: [CONTRIBUTING.md](./CONTRIBUTING.md)
+- **Changelog**: [CHANGELOG.md](./CHANGELOG.md)

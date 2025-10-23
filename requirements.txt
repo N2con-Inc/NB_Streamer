@@ -1,7 +1,8 @@
-# Production dependencies for NB_Streamer v0.3.3
-fastapi==0.115.6
-uvicorn[standard]==0.32.1
-pydantic==2.10.6
-pydantic-settings==2.6.1
-python-multipart==0.0.17
-httpx==0.28.1
+# Production dependencies for NB_Streamer v0.5.1
+# Updated: October 23, 2025 - Security patches applied
+fastapi==0.119.1              # Updated: Includes fix for CVE-2024-47874 (Starlette)
+uvicorn[standard]==0.38.0     # Updated: Latest stable release
+pydantic==2.12.3              # Updated: Latest stable (CVE-2024-3772 fixed in 2.4.0+)
+pydantic-settings==2.11.0     # Updated: Latest stable release
+python-multipart==0.0.17      # Already patched: CVE-2024-24762 fixed in 0.0.7+
+httpx==0.28.1                 # Current: No known vulnerabilities

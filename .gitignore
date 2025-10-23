@@ -90,3 +90,10 @@ temp/
 
 # Production deployment directory
 NB_streamer_prod/
+*.backup*
+*.bak
+*.old
+*-backup
+*.swp
+*.swo
+*~

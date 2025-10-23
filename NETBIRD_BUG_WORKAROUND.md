@@ -56,9 +56,23 @@ The workaround is implemented in:
 
 ## Bug Report Status
 
-Bug reported to NetBird GitHub repository. This workaround will be removed once NetBird properly serializes the `meta` field as JSON object.
+This bug has been identified and there is work in progress to fix it in the NetBird project.
 
-**GitHub Issue**: [Link to be added when filed]
+**GitHub Pull Request**: [PR #3086 - Fix event meta](https://github.com/netbirdio/netbird/pull/3086)
+- **Status**: Open (as of October 2025)
+- **Author**: pascal-fischer
+- **Branch**: feature/new-networks-concept-fix-events2
+- **Changes**: +62 −33 lines
+
+**Monitoring**:
+- Track PR #3086 for merge status
+- Check NetBird releases for inclusion of fix
+- Test with updated NetBird version when available
+
+**Action Required When Fixed**:
+- Verify fix is included in NetBird release
+- Test NB_Streamer with fixed NetBird version
+- Remove workaround code from NB_Streamer v0.6.0+
 
 ## Version History
 
